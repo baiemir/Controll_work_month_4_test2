@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои посты</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+
+<div class="container my-5">
+    <div class="mb-4">
+        <a href="/" class="btn btn-outline-secondary d-inline-flex align-items-center">
+            <i class="bi bi-arrow-left me-2"></i> Назад
+        </a>
+    </div>
+
+    {% for post in posts %}
+        <div class="card shadow-sm mb-4">
+            
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-success me-2">Активен</span> 
+                    <small class="text-muted">Опубликовано: {{ post.created_at|date:"d E Y" }}</small>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h1 class="card-title h3 mb-3">{{ post.title }}</h1>
+                <p class="card-text text-secondary leading-relaxed">
+                    {{ post.content|truncatewords:30 }}
+                </p>
+            </div>
+
+            <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center py-3 gap-2">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-warning d-inline-flex align-items-center" onclick="confirmDeactivate({{ post.pk }})">
+                        <i class="bi bi-pause-circle me-2"></i> Деактивировать
+                    </button>
+                    
+                    <a href="{% url 'delete' pk=post.pk %}" class="btn btn-danger d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#deleteModal{{ post.pk }}">
+                        <i class="bi bi-trash me-2"></i> Удалить
+                    </a>
+                </div>
+
+                <div>
+                    <a href="{% url 'edit_post' pk=post.pk %}" class="btn btn-primary d-inline-flex align-items-center">
+                        <i class="bi bi-pencil me-2"></i> Редактировать
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="deleteModal{{ post.pk }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Подтверждение удаления</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                    </div>
+                    <div class="modal-body text-start">
+                        Вы уверены, что хотите удалить пост <strong>"{{ post.title }}"</strong>? Это действие необратимо.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <a href="{% url 'delete' pk=post.pk %}" class="btn btn-danger">Да, удалить</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% empty %}
+        <div class="alert alert-info text-center" role="alert">
+            У вас пока нет созданных постов.
+        </div>
+    {% endfor %} 
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function confirmDeactivate(postId) {
+        if (confirm("Вы уверены, что хотите деактивировать пост №" + postId + "?")) {
+            alert("Пост деактивирован!");
+        }
+    }
+</script>
+
+</body>
+</html>

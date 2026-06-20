@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-dark fw-bold">Все посты</h2>
+
+<div class="row">
+    <div class="row mb-4">
+    <div class="col-md-6">
+        <form method="get" action="{% url 'home' %}" class="d-flex gap-2">
+            <input 
+                type="text" 
+                name="search" 
+                class="form-control" 
+                placeholder="Поиск по названию или тексту..." 
+                value="{{ search_query }}"
+            >
+            <button type="submit" class="btn btn-primary px-4">Найти</button>
+            
+            {% if search_query %}
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+    {% for post in all_posts %}
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-sm border-0 bg-white">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold text-dark mb-2">{{ post.title }}</h5>
+                    
+                    <p class="card-text text-secondary mb-3">{{ post.content|truncatewords:30 }}</p>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <strong>Автор:</strong> {{ post.user.username }} | 
+                            <strong>Дата:</strong> {{ post.create_at|date:"d.m.Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-light border-0 d-flex justify-content-between align-items-center px-4 py-3">
+    
+    <div class="d-flex gap-2">
+        <a href="{% url 'post_detail' post.id %}" class="btn btn-primary btn-sm px-4 fw-medium">
+            Читать
+        </a>
+
+        {% if request.user == post.user %}
+            <a href="{% url 'edit_post' post.id %}" class="btn btn-warning btn-sm px-3 fw-medium">
+                Редактировать
+            </a>
+        {% endif %}
+    </div>
+    
+    <span class="text-muted small d-flex align-items-center">
+        <span class="me-1">💬</span> 
+        {{ post.comments.count }}
+    </span>
+
+</div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted fs-5">Постов пока нет. Будьте первым, кто создаст пост!</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_post' %}" class="btn btn-success btn-sm mt-2">Создать первый пост</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% if all_posts.has_other_pages %}
+<nav aria-label="Навигация по страницам" class="mt-4">
+    <ul class="pagination justify-content-center">
+        
+        {% if all_posts.has_previous %}
+            <li class="page-item">
+                <a class="page-item" href="?page={{ all_posts.previous_page_number }}" class="page-link">&laquo; Назад</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&laquo; Назад</span>
+            </li>
+        {% endif %}
+
+        {% for num in all_posts.paginator.page_range %}
+            {% if all_posts.number == num %}
+                <li class="page-item active" aria-current="page">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if all_posts.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ all_posts.next_page_number }}">Вперед &raquo;</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Вперед &raquo;</span>
+            </li>
+        {% endif %}
+
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

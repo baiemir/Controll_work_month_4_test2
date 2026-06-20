@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Создание нового поста{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-0 mt-4">
+            <div class="card-body p-4 p-md-5">
+                <h3 class="card-title mb-4">Новая публикация</h3>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if error %}
+                        <div class="alert alert-danger p-2 small" role="alert">
+                            {{ error }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="post_title" class="form-label fw-semibold">Заголовок поста</label>
+                        <input type="text" name="title" id="post_title" class="form-control form-control-lg" placeholder="Введите цепляющее название..." required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="post_content" class="form-label fw-semibold">Текст публикации</label>
+                        <textarea name="content" id="post_content" class="form-control" rows="6" placeholder="О чем вы хотите рассказать?..." required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/" class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-success px-4">Опубликовать</button>
+                    </div>
+                </form>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
